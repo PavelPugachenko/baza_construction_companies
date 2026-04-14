@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Панель владельца{% endblock %}
+
+{% block content %}
+<h1>Панель владельца приложения</h1>
+
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+    <div class="card" style="text-align: center;">
+        <h3>Всего пользователей</h3>
+        <p style="font-size: 2rem; font-weight: bold;">{{ total_users }}</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3>Всего заказов</h3>
+        <p style="font-size: 2rem; font-weight: bold;">{{ total_orders }}</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3>Подписано договоров</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: green;">{{ signed_contracts }}</p>
+    </div>
+</div>
+
+<h2>Все компании</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+    {% for company in companies %}
+    <div class="card">
+        <h3>{{ company.name }}</h3>
+        <p>Владелец: {{ company.owner.username }}</p>
+        <p class="rating">★ {{ company.avg_rating|default:"0.00" }}</p>
+        <p>Заказов: {{ company.orders.count }}</p>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 style="margin-top: 2rem;">Все заказы (полная отчетность)</h2>
+<table style="width: 100%; border-collapse: collapse;">
+    <thead>
+        <tr style="background: #2c3e50; color: white;">
+            <th style="padding: 1rem;">ID</th>
+            <th style="padding: 1rem;">Клиент</th>
+            <th style="padding: 1rem;">Компания</th>
+            <th style="padding: 1rem;">Статус</th>
+            <th style="padding: 1rem;">Договор</th>
+            <th style="padding: 1rem;">Сообщений</th>
+            <th style="padding: 1rem;">Дата</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 1rem;">{{ order.id }}</td>
+            <td style="padding: 1rem;">{{ order.client.username }}</td>
+            <td style="padding: 1rem;">{{ order.company.name }}</td>
+            <td style="padding: 1rem;"><span class="status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td style="padding: 1rem;">
+                {% if order.contract_signed %}
+                    ✓ {{ order.contract_signed_at|date:"d.m.Y" }}
+                {% else %}
+                    ✗
+                {% endif %}
+            </td>
+            <td style="padding: 1rem;">{{ order.messages.count }}</td>
+            <td style="padding: 1rem;">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

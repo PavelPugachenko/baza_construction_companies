@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ company.name }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'company_list' %}" class="btn" style="margin-bottom: 1rem;">← Назад к списку</a>
+
+<div class="card">
+    <h1>{{ company.name }}</h1>
+    <p class="rating">★ {{ company.rating }} ({{ company.total_reviews }} отзывов)</p>
+    <p>{{ company.description }}</p>
+    {% if company.is_verified %}<span style="color: green;">✓ Проверенная компания</span>{% endif %}
+    
+    <h2 style="margin-top: 1.5rem;">Услуги</h2>
+    {% for service in services %}
+    <div style="padding: 1rem; border: 1px solid #ddd; margin-bottom: 0.5rem; border-radius: 4px;">
+        <h3>{{ service.name }}</h3>
+        <p>{{ service.description }}</p>
+        <p><strong>Цена от: {{ service.price_from }} руб.</strong></p>
+    </div>
+    {% empty %}
+    <p>Услуги пока не добавлены</p>
+    {% endfor %}
+    
+    <a href="{% url 'order_create' company.pk %}" class="btn btn-success" style="margin-top: 1rem;">Сделать заказ</a>
+</div>
+
+<h2 style="margin-top: 2rem;">Отзывы</h2>
+{% for review in reviews %}
+<div class="card">
+    <p class="rating">★ {{ review.rating }}/5</p>
+    <p>{{ review.comment }}</p>
+    <small>От {{ review.client.username }}, {{ review.created_at|date:"d.m.Y" }}</small>
+</div>
+{% empty %}
+<p>Отзывов пока нет</p>
+{% endfor %}
+{% endblock %}

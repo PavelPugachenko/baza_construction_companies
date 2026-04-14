@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Кабинет клиента{% endblock %}
+
+{% block content %}
+<h1>Добро пожаловать, {{ user.username }}!</h1>
+
+<h2>Компании по ремонту (отсортированы по рейтингу)</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+    {% for company in companies %}
+    <div class="card">
+        <h3>{{ company.name }}</h3>
+        <p class="rating">★ {{ company.avg_rating|default:"0.00" }} ({{ company.total_reviews }} отзывов)</p>
+        <p>{{ company.description|truncatewords:20 }}</p>
+        <a href="{% url 'company_detail' company.pk %}" class="btn">Выбрать</a>
+    </div>
+    {% empty %}
+    <p>Пока нет компаний</p>
+    {% endfor %}
+</div>
+
+<h2 style="margin-top: 2rem;">Мои заказы</h2>
+{% for order in orders %}
+<div class="card">
+    <h3>Заказ #{{ order.id }} - {{ order.company.name }}</h3>
+    <p>Статус: <span class="status-{{ order.status }}">{{ order.get_status_display }}</span></p>
+    <p>Договор: {% if order.contract_signed %}✓ Подписан{% else %}✗ Не подписан{% endif %}</p>
+    <a href="{% url 'order_detail' order.pk %}" class="btn">Подробнее</a>
+</div>
+{% empty %}
+<p>У вас пока нет заказов</p>
+{% endfor %}
+{% endblock %}

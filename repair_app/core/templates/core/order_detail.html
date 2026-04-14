@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Заказ #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Заказ #{{ order.id }}</h2>
+    <p><strong>Клиент:</strong> {{ order.client.username }}</p>
+    <p><strong>Компания:</strong> {{ order.company.name }}</p>
+    <p><strong>Услуга:</strong> {{ order.service.name|default:"Не указана" }}</p>
+    <p><strong>Описание:</strong> {{ order.description }}</p>
+    <p><strong>Статус:</strong> <span class="status-{{ order.status }}">{{ order.get_status_display }}</span></p>
+    <p><strong>Договор:</strong> 
+        {% if order.contract_signed %}
+            ✓ Подписан {{ order.contract_signed_at|date:"d.m.Y H:i" }}
+        {% else %}
+            ✗ Не подписан
+            {% if user.role == 'company' or user.role == 'owner' %}
+                <form method="post" action="{% url 'sign_contract' order.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Подписать договор</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </p>
+    
+    {% if user.role == 'company' %}
+    <div style="margin-top: 1rem;">
+        <form method="post" action="{% url 'update_order_status' order.pk %}">
+            {% csrf_token %}
+            <select name="status">
+                {% for value, label in order.STATUS_CHOICES %}
+                <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn">Изменить статус</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <h3>Переписка</h3>
+    <div style="max-height: 400px; overflow-y: auto; margin-bottom: 1rem;">
+        {% for message in messages %}
+        <div class="message" style="{% if message.sender == user %}background: #d5f5e3;{% endif %}">
+            <strong>{{ message.sender.username }}</strong> <small>{{ message.created_at|date:"d.m.Y H:i" }}</small>
+            <p>{{ message.text }}</p>
+        </div>
+        {% empty %}
+        <p>Сообщений пока нет</p>
+        {% endfor %}
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        {{ message_form.as_p }}
+        <button type="submit" class="btn">Отправить</button>
+    </form>
+</div>
+
+{% if order.status == 'completed' and not order.review and user.role == 'client' %}
+<div class="card" style="margin-top: 1rem;">
+    <h3>Оставить отзыв</h3>
+    <a href="{% url 'create_review' order.pk %}" class="btn">Написать отзыв</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Кабинет компании{% endblock %}
+
+{% block content %}
+<h1>Кабинет компании "{{ company.name }}"</h1>
+<p class="rating">Рейтинг: ★ {{ company.rating }} ({{ company.total_reviews }} отзывов)</p>
+
+<h2 style="margin-top: 1.5rem;">Услуги</h2>
+<a href="{% url 'service_create' company.pk %}" class="btn" style="margin-bottom: 1rem;">Добавить услугу</a>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+    {% for service in services %}
+    <div class="card">
+        <h3>{{ service.name }}</h3>
+        <p>{{ service.description }}</p>
+        <p><strong>Цена от: {{ service.price_from }} руб.</strong></p>
+    </div>
+    {% empty %}
+    <p>Услуги пока не добавлены</p>
+    {% endfor %}
+</div>
+
+<h2 style="margin-top: 2rem;">Заказы</h2>
+{% for order in orders %}
+<div class="card">
+    <h3>Заказ #{{ order.id }} от {{ order.client.username }}</h3>
+    <p>Услуга: {{ order.service.name|default:"Не указана" }}</p>
+    <p>Статус: <span class="status-{{ order.status }}">{{ order.get_status_display }}</span></p>
+    <p>Договор: {% if order.contract_signed %}✓ Подписан{% else %}✗ Не подписан{% endif %}</p>
+    <a href="{% url 'order_detail' order.pk %}" class="btn">Подробнее</a>
+</div>
+{% empty %}
+<p>Заказов пока нет</p>
+{% endfor %}
+{% endblock %}
